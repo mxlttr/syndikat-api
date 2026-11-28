@@ -494,7 +494,7 @@ async function scrapeFrisbeeshop(query: string, options: ScrapeOptions = {}) {
   const shop = shops.find((s) => s.title === 'frisbeeshop');
   if (!shop) return null;
   const url = shop.url.replace('{{query}}', query);
-  const html = await getText(url, { signal });
+  const html = await getText(url, { signal, timeout: 40_000 });
   const $ = cheerio.load(html);
   const products: DefaultProduct[] = [];
 
