@@ -319,18 +319,15 @@ async function loadProductFeed(options: ProductFeedOptions): Promise<DefaultProd
 function filterProducts(products: DefaultProduct[], query: string) {
   if (!products.length) return [];
   // strip 'innova' from query because DGStore does not include it in titles
-  const queryWords = query
+  const queryPatterns = query
     .toLowerCase()
     .split(' ')
-    .filter((word) => word !== 'innova');
-  // remove products that don't contain not all of the query words
+    .filter((word) => word.length > 0 && word !== 'innova')
+    .map((word) => new RegExp(`(?<!\\w)${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\w)`));
   return products
     .filter((product) => {
       const title = (product.title + (product.vendor ? ` ${product.vendor}` : '')).toLowerCase();
-      return queryWords.every((word) => {
-        const regex = new RegExp(`\\b${word}\\b`);
-        return regex.test(title);
-      });
+      return queryPatterns.every((pattern) => pattern.test(title));
     })
     .filter((product) => isRelevantDiscGolfProduct(product))
     .map(normalizeProduct);
